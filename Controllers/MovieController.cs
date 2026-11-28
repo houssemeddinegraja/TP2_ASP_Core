@@ -29,9 +29,39 @@ namespace TP1_ASP_Core.Controllers
 
         [Route("")]
         [Route("Index")]
-        public async Task<IActionResult> Index()
-            => View(await _db.Movies.Include(m => m.Genre).AsNoTracking().ToListAsync());
+        public async Task<IActionResult> Index(string? sortOrder, int page = 1, int pageSize = 5)
+        {
+            pageSize = Math.Clamp(pageSize, 1, 50);
 
+            IQueryable<Movie> query = _db.Movies.Include(m => m.Genre).AsNoTracking();
+
+            query = sortOrder switch
+            {
+                "name" => query.OrderBy(m => m.Name),
+                "name_desc" => query.OrderByDescending(m => m.Name),
+                "genre" => query.OrderBy(m => m.Genre!.Name),
+                "genre_desc" => query.OrderByDescending(m => m.Genre!.Name),
+                _ => query.OrderBy(m => m.Id)
+            };
+
+            var totalCount = await query.CountAsync();
+            var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)pageSize));
+            page = Math.Clamp(page, 1, totalPages);
+
+            var movies = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            ViewData["CurrentSort"] = sortOrder;
+            ViewData["NameSortParam"] = sortOrder == "name" ? "name_desc" : "name";
+            ViewData["GenreSortParam"] = sortOrder == "genre" ? "genre_desc" : "genre";
+            ViewData["Page"] = page;
+            ViewData["PageSize"] = pageSize;
+            ViewData["TotalPages"] = totalPages;
+
+            return View(movies);
+        }
         [Route("Details/{id:int}")]
         public async Task<IActionResult> Details(int id)
         {

@@ -3,12 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 
-namespace TP1_ASP_Core.Models
+namespace TP1_ASP_Core.Models;
+
+public class Movie
 {
-    public class Movie
-    {
-        public int Id { get; set; }
-        public string? Name { get; set; }
-        public string? ImageUrl { get; set; }
-    }
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? ImageUrl { get; set; }
 }

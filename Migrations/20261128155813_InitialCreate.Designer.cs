@@ -11,7 +11,7 @@ using TP1_ASP_Core.Data;
 namespace TP1_ASP_Core.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261128145351_InitialCreate")]
+    [Migration("20261128155813_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -39,23 +39,6 @@ namespace TP1_ASP_Core.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Genres");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Name = "Action"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Name = "Drame"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Name = "Comédie"
-                        });
                 });
 
             modelBuilder.Entity("TP1_ASP_Core.Models.Movie", b =>

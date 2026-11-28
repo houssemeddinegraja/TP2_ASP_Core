@@ -2,8 +2,6 @@
 
 #nullable disable
 
-#pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
-
 namespace TP1_ASP_Core.Migrations
 {
     /// <inheritdoc />
@@ -37,16 +35,6 @@ namespace TP1_ASP_Core.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Movies", x => x.Id);
-                });
-
-            migrationBuilder.InsertData(
-                table: "Genres",
-                columns: new[] { "Id", "Name" },
-                values: new object[,]
-                {
-                    { 1, "Action" },
-                    { 2, "Drame" },
-                    { 3, "Comédie" }
                 });
         }
 

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TP1_ASP_Core.Data;
 using TP1_ASP_Core.Models;
@@ -20,14 +21,16 @@ namespace TP1_ASP_Core.Controllers
             new Customer { Id = 3, Name = "Customer 3" },
         };
 
+        private async Task LoadGenresAsync(int? selectedId = null)
+        {
+            var genres = await _db.Genres.AsNoTracking().ToListAsync();
+            ViewData["GenreId"] = new SelectList(genres, "Id", "Name", selectedId);
+        }
+
         [Route("")]
         [Route("Index")]
         public async Task<IActionResult> Index()
-            => View(await _db.Movies.AsNoTracking().ToListAsync());
-
-        [Route("List")]
-        public async Task<IActionResult> List()
-            => View(await _db.Movies.AsNoTracking().ToListAsync());
+            => View(await _db.Movies.Include(m => m.Genre).AsNoTracking().ToListAsync());
 
         [Route("Details/{id:int}")]
         public async Task<IActionResult> Details(int id)
@@ -41,11 +44,94 @@ namespace TP1_ASP_Core.Controllers
             return View(movie);
         }
 
-        [Route("Edit/{id:int}")]
-        public IActionResult Edit(int id)
+        [HttpGet("Create")]
+        public async Task<IActionResult> Create()
         {
-            return Content("Test Id" + id);
+            await LoadGenresAsync();
+            return View();
         }
+
+        [HttpPost("Create")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create([Bind("Name,ImageUrl,GenreId")] Movie movie)
+        {
+            if (!ModelState.IsValid)
+            {
+                await LoadGenresAsync(movie.GenreId);
+                return View(movie);
+            }
+
+            _db.Movies.Add(movie);
+            await _db.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet("Edit/{id:int}")]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var movie = await _db.Movies.FindAsync(id);
+
+            if (movie == null)
+            {
+                return NotFound();
+            }
+
+            await LoadGenresAsync(movie.GenreId);
+            return View(movie);
+        }
+
+        [HttpPost("Edit/{id:int}")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,ImageUrl,GenreId")] Movie movie)
+        {
+            if (id != movie.Id)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await LoadGenresAsync(movie.GenreId);
+                return View(movie);
+            }
+
+            _db.Movies.Update(movie);
+            await _db.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet("Delete/{id:int}")]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var movie = await _db.Movies
+                .Include(m => m.Genre)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(m => m.Id == id);
+
+            if (movie == null)
+            {
+                return NotFound();
+            }
+            return View(movie);
+        }
+
+        [HttpPost("Delete/{id:int}"), ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+            var movie = await _db.Movies.FindAsync(id);
+
+            if (movie != null)
+            {
+                _db.Movies.Remove(movie);
+                await _db.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(Index));
+        }
+
+        [Route("List")]
+        public async Task<IActionResult> List()
+            => View(await _db.Movies.AsNoTracking().ToListAsync());
 
         [Route("released/{year:int:length(4)}/{month:int:range(1,12)?}")]
         public IActionResult ByRelease(int? month, int year)

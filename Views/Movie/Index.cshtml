@@ -1,8 +1,35 @@
 @model IEnumerable<TP1_ASP_Core.Models.Movie>
 
-<h2>Test Vue Index</h2>
-
-@foreach (var item in Model)
-{
-    <h3>@item.Name</h3>
+@{
+    ViewData["Title"] = "Films";
 }
+
+<h1>Films</h1>
+
+<p>
+    <a asp-action="Create">Ajouter un film</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Genre</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var movie in Model)
+        {
+            <tr>
+                <td>@movie.Name</td>
+                <td>@movie.Genre?.Name</td>
+                <td>
+                    <a asp-action="Details" asp-route-id="@movie.Id">Détails</a> |
+                    <a asp-action="Edit" asp-route-id="@movie.Id">Modifier</a> |
+                    <a asp-action="Delete" asp-route-id="@movie.Id">Supprimer</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

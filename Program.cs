@@ -9,6 +9,10 @@ builder.Services.AddDbContext<ApplicationDbContext>(
     options => options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
+builder.Services.AddDbContext<RentalDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("DefaultConnection2")));
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
